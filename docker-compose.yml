@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  node1:
+    build: .
+    container_name: node1
+    environment:
+      - NODE_ID=1
+      - PORT=5001
+      - MODE=A
+    ports:
+      - "5001:5001"
+    networks:
+      - consensus-net
+
+  node2:
+    build: .
+    container_name: node2
+    environment:
+      - NODE_ID=2
+      - PORT=5002
+      - MODE=A
+    ports:
+      - "5002:5002"
+    networks:
+      - consensus-net
+
+  node3:
+    build: .
+    container_name: node3
+    environment:
+      - NODE_ID=3
+      - PORT=5003
+      - MODE=A
+    ports:
+      - "5003:5003"
+    networks:
+      - consensus-net
+
+  node4:
+    build: .
+    container_name: node4
+    environment:
+      - NODE_ID=4
+      - PORT=5004
+      - MODE=A
+    ports:
+      - "5004:5004"
+    networks:
+      - consensus-net
+
+  node5:
+    build: .
+    container_name: node5
+    environment:
+      - NODE_ID=5
+      - PORT=5005
+      - MODE=A
+    ports:
+      - "5005:5005"
+    networks:
+      - consensus-net
+
+  adversary:
+    build: .
+    container_name: adversary
+    environment:
+      - NODE_ID=6
+      - PORT=5006
+      - MODE=B
+    command: python adversary.py
+    ports:
+      - "5006:5006"
+    networks:
+      - consensus-net
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.5.0
+    container_name: toxiproxy
+    ports:
+      - "8474:8474"
+    networks:
+      - consensus-net
+
+  client:
+    build: .
+    container_name: client
+    command: python client.py
+    depends_on:
+      - node1
+      - node2
+      - node3
+    networks:
+      - consensus-net
+
+networks:
+  consensus-net:
+    driver: bridge
